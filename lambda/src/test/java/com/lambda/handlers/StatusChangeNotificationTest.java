@@ -119,7 +119,7 @@ public class StatusChangeNotificationTest {
     }
 
     @Test
-    public void handleRequest_productOwnerMovesOpenToInProgress_notifiesInvalidTransitionToo() {
+    public void handleRequest_productOwnerMovesOpenToInProgress_doesNotNotify() {
         final RecordingNotifier notifier = new RecordingNotifier();
         final BacklogTimeRecorder handler = handlerFor(notifier);
 
@@ -127,7 +127,7 @@ public class StatusChangeNotificationTest {
                 event(statusChangeBody(ENABLED_PROJECT_KEY, PBI_ISSUE_TYPE_NAME, STATUS_OPEN, STATUS_IN_PROGRESS, PRODUCT_OWNER_ID)),
                 new TestContext());
 
-        assertEquals(1, notifier.invalidTransitionCalls.size());
+        assertTrue(notifier.invalidTransitionCalls.isEmpty());
         assertTrue(notifier.calls.isEmpty());
     }
 

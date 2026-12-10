@@ -113,7 +113,8 @@ also runs an opt-in check that flags (but never reverts) unwanted status transit
   disabled when its inputs are empty. It exposes `isEnabledProject`/`isPbiIssueType` (gating), plus three
   checks: `isRestrictedTransition` + `isAuthorized` (Open→Setting Priority or any→Closed requires an actor
   in `PRODUCT_OWNER_USER_IDS`), `isInvalidOpenTransition` (from Open, a PBI may only move to Setting
-  Priority or Closed, regardless of actor), and `isInvalidCreationStatus` (a PBI must be created as Open).
+  Priority or Closed; actors in `PRODUCT_OWNER_USER_IDS` are exempt and never warned, while the
+  creation-status check still applies to everyone), and `isInvalidCreationStatus` (a PBI must be created as Open).
 - **`handlers/StatusChangeNotifier`** (interface) / **`IssueUpdateOrchestrator`** (also implements it) —
   `notifyUnauthorizedStatusChange`/`notifyInvalidStatusTransition`/`notifyInvalidCreationStatus` each post a
   Backlog issue comment (via `postViolationComment`, notifying the hardcoded
@@ -123,8 +124,8 @@ also runs an opt-in check that flags (but never reverts) unwanted status transit
   that gate is wrapped in a `try/catch (RuntimeException)` so a malformed env var (e.g. a non-numeric ID)
   logs an `ERROR` and disables the check for that invocation instead of crashing the whole Lambda. Issue
   creation (`Activity.Type.IssueCreated`) is checked against `isInvalidCreationStatus`; any other status
-  change is checked against `isInvalidOpenTransition` first, then `isRestrictedTransition` +
-  `!isAuthorized`. This validation is entirely separate from the `newStatus`/`hasDateChange` branch below it
+  change is checked against `isInvalidOpenTransition` first (skipped when the actor `isAuthorized`, i.e. a
+  Product Owner), then `isRestrictedTransition` + `!isAuthorized`. This validation is entirely separate from the `newStatus`/`hasDateChange` branch below it
   — it runs (or not) regardless of whether the update strategies also fire for the same webhook.
 
 ## Gotchas
