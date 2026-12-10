@@ -76,8 +76,9 @@ measure impact.
 4. **PBI status validation** (opt-in per project): once `PRODUCT_OWNER_USER_IDS`,
    `SETTING_PRIORITY_STATUS_IDS`, and `ENABLED_PROJECT_KEYS` are configured,
    flags Open→Setting Priority/Closed transitions by non-Product-Owner users,
-   invalid transitions out of Open, and PBIs created in a status other than
-   Open — each as a Backlog issue comment, never a revert
+   invalid transitions out of Open (by non-Product-Owner users; Product Owners
+   may move a PBI out of Open to any status without a warning), and PBIs
+   created in a status other than Open (regardless of who creates them) — each as a Backlog issue comment, never a revert
    ([`RestrictedStatusTransitionPolicy`](../../lambda/src/main/java/com/lambda/models/RestrictedStatusTransitionPolicy.java),
    [`StatusChangeNotifier`](../../lambda/src/main/java/com/lambda/handlers/StatusChangeNotifier.java)).
 

@@ -84,7 +84,8 @@ projects first. Once enabled for a project, it enforces:
 - Open -> Setting Priority, or any status -> Closed, requires a Product
   Owner (a user ID in `PRODUCT_OWNER_USER_IDS`).
 - From Open, a PBI may only move to Setting Priority or Closed — any other
-  status is flagged, regardless of who made the change.
+  status is flagged, unless the change was made by a Product Owner (a user ID
+  in `PRODUCT_OWNER_USER_IDS`), who can move it to any status without a warning.
 - A PBI must be created with status Open — creating one with any other
   status is flagged.
 

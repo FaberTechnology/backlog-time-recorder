@@ -151,8 +151,9 @@ backlog4j's `StatusType` enum.
   `ENABLED_PROJECT_KEYS` (all optional; the whole feature is disabled unless
   all three are set for a given project). Decides: is this project/issue
   type in scope; is a transition to Setting Priority/Closed restricted to
-  Product Owners; is a transition out of Open invalid; is a creation status
-  other than Open invalid.
+  Product Owners; is a transition out of Open invalid (Product Owners are
+  exempt and never warned for this check); is a creation status other than
+  Open invalid (applies to everyone, Product Owners included).
 - `StatusChangeNotifier` (implemented by `IssueUpdateOrchestrator`) — posts a
   Backlog issue comment describing the violation and notifying a single
   hardcoded reviewer user ID (`STATUS_VIOLATION_NOTIFY_USER_ID`).
@@ -203,7 +204,7 @@ sequenceDiagram
     FnURL->>Handler: handleRequest(event)
     Handler->>Handler: parse WebhookPayload, detect status/date changes
     opt PBI issue type in an enabled project
-        Handler->>Policy: isInvalidCreationStatus / isInvalidOpenTransition / isRestrictedTransition+isAuthorized
+        Handler->>Policy: isInvalidCreationStatus / isInvalidOpenTransition+isAuthorized (PO exempt) / isRestrictedTransition+isAuthorized
         alt violation found
             Handler->>Notifier: notifyInvalid.../notifyUnauthorized...
             Notifier->>API: addIssueComment(issueId, violation text)
