@@ -112,7 +112,10 @@ public class BacklogTimeRecorder implements RequestHandler<APIGatewayV2HTTPEvent
                 }
             } else if (newStatus != 0) {
                 if (getStatusTransitionPolicy().isInvalidOpenTransition(oldStatus, newStatus)) {
-                    getNotifier().notifyInvalidStatusTransition(issue.getId(), oldStatus, newStatus, actorUserId);
+                    // Product Owners may move a PBI out of Open to any status without a warning.
+                    if (!getStatusTransitionPolicy().isAuthorized(actorUserId)) {
+                        getNotifier().notifyInvalidStatusTransition(issue.getId(), oldStatus, newStatus, actorUserId);
+                    }
                 } else if (getStatusTransitionPolicy().isRestrictedTransition(oldStatus, newStatus)
                         && !getStatusTransitionPolicy().isAuthorized(actorUserId)) {
                     getNotifier().notifyUnauthorizedStatusChange(issue.getId(), oldStatus, newStatus, actorUserId);
